@@ -1,0 +1,25 @@
+.item.adresse #vulli-logo {
+    text-align: left;
+    align-items: center;
+    object-fit: contain;
+    margin-right: 10px;
+  }
+  .item.adresse  #partie-encadreeadresse {
+    border: 2px solid black;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-left: 100px;
+    width: 900px;
+    width: 420px;
+    height: 120px;
+    
+  }
+  .item.adresse  #etiquetteadresse {
+    width: 420px;
+  }
+  .item.adresse #informations {
+    line-height: 2px;
+  }
+  

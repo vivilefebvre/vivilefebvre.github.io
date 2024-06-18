@@ -1,23 +1,177 @@
 'use strict';
 
-// Wrap everything in an anonymous function to avoid polluting the global namespace
+// Enveloppe tout le code dans une fonction anonyme pour éviter la pollution de l'espace global
 (function () {
-    // Event handlers for filter and parameter change
+    // Enregistre les helpers Handlebars
+    Handlebars.registerHelper('compare', function (lvalue, operator, rvalue, options) {
+        let operators, result;
+
+        if (arguments.length < 4) {
+            throw new Error("Handlerbars Helper 'compare' needs 3 parameters");
+        }
+
+        if (options === undefined) {
+            options = rvalue;
+            rvalue = operator;
+            operator = "===";
+        }
+
+        // Définition des opérateurs disponibles pour la comparaison
+        operators = {
+            '==': (l, r) => l == r,
+            '===': (l, r) => l === r,
+            '!=': (l, r) => l != r,
+            '!==': (l, r) => l !== r,
+            '<': (l, r) => l < r,
+            '>': (l, r) => l > r,
+            '<=': (l, r) => l <= r,
+            '>=': (l, r) => l >= r,
+            'typeof': (l, r) => typeof l == r
+        };
+
+        if (!operators[operator]) {
+            throw new Error("Handlerbars Helper 'compare' doesn't know the operator " + operator);
+        }
+
+        result = operators[operator](lvalue, rvalue);
+
+        // Retourne le résultat de la comparaison
+        if (result) {
+            return options.fn(this);
+        } else {
+            return options.inverse(this);
+        }
+    });
+
+    // Helper Handlebars pour incrémenter une valeur
+    Handlebars.registerHelper('increment', function (value) {
+        return parseInt(value) + 1;
+    });
+
+    // Gestionnaires d'événements pour les changements de filtre et de paramètres
     let unregisterHandlerFunctions = [];
 
-    // Use the jQuery document ready signal to know when everything has been initialized
+    // Utilise le signal document ready de jQuery pour savoir quand tout a été initialisé
     $(document).ready(function () {
+        console.log("Test changement de déploiement");
 
-        console.log("Test changement de déploiement")
+        console.log("ici");
 
+        // Données mock pour les items
+        const itemsMock = [
+            {
+                model_or_man: "Modèle ADRESSE",
+                adresse_nom: "DEF",
+                adresse_adr1: "87687",
+                adresse_adr2: "8787",
+                adresse_rue: "ghi",
+                adresse_loc: "oioij",
+                adresse_cp: '78',
+                adresse_ville: '78',
+                adresse_pays: '78',
+                nb_colis_or_man: '78',
+                
+            },
+           /*
+            {
+                model_or_man: "Modèle AUC",
+                designation: "DEF",
+                ref: "87687",
+                tiers_ref: "8787",
+                barcode1: "ghi",
+                barcode1_type: "oioij",
+                pcb: '78',
+                
+            },
+            {
+                model_or_man: "Modèle AUB",
+                barcode1: "DEF",
+                barcode1_type: "87687",
+                
+                
+            },
+            {
+                model_or_man: "Modèle FNA",
+                nb_colis_bp: "9",
+                ref: "87687",
+                
+                
+            },
+            {
+                model_or_man: "Modèle GALLAFAY",
+                nb_colis_bp: "9",
+                ref: "87687",
+                
+            },
+            {
+                model_or_man: "Modèle MAN",
+                Reference: "DEF",
+                designation: "87687",
+                manuel_bn: "8787",
+                barcode_manuel: "BASMA",
+                pcb: '78',
+                
+            },
+            {
+                model_or_man: "Modèle ORC",
+                designation: "DEF",
+                ref: "87687",
+                tiers_ref: "8787",
+                barcode1: "ghi",
+                barcode1_type: "oioij",
+                pcb: '78',
+                pi_no_tiers:"23",
+                origin_country:"France",
+                weight:"65",
+                
+            },
+            {
+                model_or_man: "Modèle OXY",
+                EAN13: "DEF",
+                ref: "87687",
+                tiers_ref: "8787",
+                pcb: '78',
+                designation:"kvj",
+                nb_colis_bp:"12",
+                weight:"65",
+                pi_no_tiers:"23",
+                
+            },
+            {
+                model_or_man: "Modèle SMAL",
+                nb_colis_bp:"12",
+                
+            },
+            {
+                model_or_man: "Modèle SYS",
+                designation: "DEF",
+                Reference: "87687",           
+                barcode1: "ghi",
+                barcode1_type: "oioij",
+                pcb: '78',
+                nb_colis_bp:"12",
+                
+            },
+            {
+                model_or_man: "Modèle VERB",                
+                ref: "87687",
+                barcode1: "ghi",
+                barcode1_type: "oioij",
+                pcb: '78',
+                nb_colis_bp:"12",
+                
+            },
+          */
+        ];
+        renderItems(itemsMock);
+
+        // Initialise l'extension Tableau
         tableau.extensions.initializeAsync().then(function () {
 
             const container = document.getElementById('my-extension');
-
-
             const url = 'index.html';
 
-            // Load the extension HTML content into the container using innerHTML
+            // Charge le contenu HTML de l'extension dans le conteneur
             fetch(url)
                 .then(response => response.text())
                 .then(html => {
@@ -25,111 +179,112 @@
                 })
                 .catch(error => console.error(error));
 
+            // Obtient les paramètres du tableau de bord
             tableau.extensions.dashboardContent.dashboard.getParametersAsync().then((parameters) => {
-                    let worksheet;
+                let worksheet;
 
-                    const manuel_ws = tableau.extensions.dashboardContent.dashboard.worksheets[2];
-                    const adresse_ws = tableau.extensions.dashboardContent.dashboard.worksheets[0];
-                    const course_ws = tableau.extensions.dashboardContent.dashboard.worksheets[1];
+                // Références aux différentes feuilles de travail
+                const manuel_ws = tableau.extensions.dashboardContent.dashboard.worksheets[2];
+                const adresse_ws = tableau.extensions.dashboardContent.dashboard.worksheets[0];
+                const course_ws = tableau.extensions.dashboardContent.dashboard.worksheets[1];
 
-                    console.log("Afficher les paramètres : ", parameters);
-                    const entryTypeParameter = parameters.find(p => p.name === 'type_entree');
-                    const uniqueReferenceParameter = parameters.find(p => p.name === "unique_ref");
-                    const manualBNParameter = parameters.find(p => p.name === "manuel_bn");
-                    const manualReferenceParameter = parameters.find(p => p.name === "manuel_ref");
-                    const adressePrincipaleParameter = parameters.find(p => p.name === "adresse_principale");
-                    const adresseNombreParameter = parameters.find(p => p.name === "adresse_nb");
+                console.log("Afficher les paramètres : ", parameters);
+                const entryTypeParameter = parameters.find(p => p.name === 'type_entree');
+                const uniqueReferenceParameter = parameters.find(p => p.name === "unique_ref");
+                const manualBNParameter = parameters.find(p => p.name === "manuel_bn");
+                const manualReferenceParameter = parameters.find(p => p.name === "manuel_ref");
+                const adressePrincipaleParameter = parameters.find(p => p.name === "adresse_principale");
+                const adresseNombreParameter = parameters.find(p => p.name === "adresse_nb");
 
-
-                    if (entryTypeParameter) {
-                        console.log("=> Initialisation de l'affichage");
-                        const isUnique = uniqueReferenceParameter.currentValue.nativeValue;
-                        const entryTypeValue = entryTypeParameter.currentValue.nativeValue;
-                        if (entryTypeValue === "Manuel") {
-                            worksheet = manuel_ws;
-                        } else if (entryTypeValue === "Adresse") {
-                            worksheet = adresse_ws;
-                        } else if (entryTypeValue === "Course") {
-                            worksheet = course_ws;
-                        }
-                        worksheet.getSummaryDataAsync().then((sumdata) => {
-                            const items = convertDataToItems(sumdata, isUnique);
-                            renderItems(items);
-
-                            // Now attach the parameter change event listener
-                            entryTypeParameter.addEventListener(tableau.TableauEventType.ParameterChanged, (parameterChangedEvent) => {
-                                parameterChangedEvent.getParameterAsync().then((parameter) => {
-                                    const entryTypeValue = parameter.currentValue.nativeValue;
-                                    if (entryTypeValue === "Manuel") {
-                                        worksheet = manuel_ws;
-                                    } else if (entryTypeValue === "Adresse") {
-                                        worksheet = adresse_ws;
-                                    } else if (entryTypeValue === "Course") {
-                                        worksheet = course_ws;
-                                    }
-                                    worksheet.getSummaryDataAsync().then((sumdata) => {
-                                        const items = convertDataToItems(sumdata, isUnique);
-                                        renderItems(items);
-                                    });
-                                });
-                            });
-                        });
+                if (entryTypeParameter) {
+                    console.log("=> Initialisation de l'affichage");
+                    const isUnique = uniqueReferenceParameter.currentValue.nativeValue;
+                    const entryTypeValue = entryTypeParameter.currentValue.nativeValue;
+                    if (entryTypeValue === "Manuel") {
+                        worksheet = manuel_ws;
+                    } else if (entryTypeValue === "Adresse") {
+                        worksheet = adresse_ws;
+                    } else if (entryTypeValue === "Course") {
+                        worksheet = course_ws;
                     }
+                    worksheet.getSummaryDataAsync().then((sumdata) => {
+                        const items = convertDataToItems(sumdata, isUnique);
+                        renderItems(items);
 
-
-                    if (uniqueReferenceParameter) {
-                        // Listen for changes to the Page Number parameter
-                        uniqueReferenceParameter.addEventListener(tableau.TableauEventType.ParameterChanged, function (parameterChangedEvent) {
+                        // Attache l'événement de changement de paramètre
+                        entryTypeParameter.addEventListener(tableau.TableauEventType.ParameterChanged, (parameterChangedEvent) => {
                             parameterChangedEvent.getParameterAsync().then((parameter) => {
-                                const isUnique = parameter.currentValue.nativeValue;
-                                course_ws.getSummaryDataAsync().then((sumdata) => {
-                                    console.log("=> Récupération 'Voir étiquette unique'");
+                                const entryTypeValue = parameter.currentValue.nativeValue;
+                                if (entryTypeValue === "Manuel") {
+                                    worksheet = manuel_ws;
+                                } else if (entryTypeValue === "Adresse") {
+                                    worksheet = adresse_ws;
+                                } else if (entryTypeValue === "Course") {
+                                    worksheet = course_ws;
+                                }
+                                worksheet.getSummaryDataAsync().then((sumdata) => {
                                     const items = convertDataToItems(sumdata, isUnique);
-
-                                    // Render filtered items
                                     renderItems(items);
                                 });
-                            })
-                        });
-                    }
-
-                    if (manualBNParameter) {
-                        handleParameterChange(manualBNParameter, manuel_ws);
-                    }
-
-                    if (manualReferenceParameter) {
-                        handleParameterChange(manualReferenceParameter, manuel_ws);
-                    }
-
-                    if (adressePrincipaleParameter) {
-                        handleParameterChange(adressePrincipaleParameter, adresse_ws);
-                    }
-
-                    if (adresseNombreParameter) {
-                        handleParameterChange(adresseNombreParameter, adresse_ws);
-                    }
-
-                    const all_ws = [manuel_ws, adresse_ws, course_ws]
-
-                    all_ws.forEach(worksheet => {
-                        unregisterHandlerFunctions.push(worksheet.addEventListener(tableau.TableauEventType.FilterChanged, function (filterEvent) {
-                            // Get filtered data
-                            console.log("=> Ça filtre ", worksheet.name);
-                            worksheet.getSummaryDataAsync().then((sumdata) => {
-                                const items = convertDataToItems(sumdata, false);
-                                // Render filtered items
-                                renderItems(items);
                             });
-                        }));
+                        });
                     });
                 }
-            )
+
+                if (uniqueReferenceParameter) {
+                    // Écoute les changements du paramètre de référence unique
+                    uniqueReferenceParameter.addEventListener(tableau.TableauEventType.ParameterChanged, function (parameterChangedEvent) {
+                        parameterChangedEvent.getParameterAsync().then((parameter) => {
+                            const isUnique = parameter.currentValue.nativeValue;
+                            course_ws.getSummaryDataAsync().then((sumdata) => {
+                                console.log("=> Récupération 'Voir étiquette unique'");
+                                const items = convertDataToItems(sumdata, isUnique);
+                                renderItems(items);
+                            });
+                        });
+                    });
+                }
+
+                if (manualBNParameter) {
+                    handleParameterChange(manualBNParameter, manuel_ws);
+                }
+
+                if (manualReferenceParameter) {
+                    handleParameterChange(manualReferenceParameter, manuel_ws);
+                }
+
+                if (adressePrincipaleParameter) {
+                    handleParameterChange(adressePrincipaleParameter, adresse_ws);
+                }
+
+                if (adresseNombreParameter) {
+                    handleParameterChange(adresseNombreParameter, adresse_ws);
+                }
+
+                const all_ws = [manuel_ws, adresse_ws, course_ws];
+
+                // Attache les gestionnaires d'événements de changement de filtre
+                all_ws.forEach(worksheet => {
+                    unregisterHandlerFunctions.push(worksheet.addEventListener(tableau.TableauEventType.FilterChanged, function (filterEvent) {
+                        // Obtient les données filtrées
+                        console.log("=> Ça filtre ", worksheet.name);
+                        worksheet.getSummaryDataAsync().then((sumdata) => {
+                            const items = convertDataToItems(sumdata, false);
+                            // Affiche les items filtrés
+                            renderItems(items);
+                        });
+                    }));
+                });
+            });
 
         });
     });
 
     /**
-     * Handle parameter listeners but unique_ref
+     * Gère les écouteurs de changement de paramètres sauf unique_ref
+     * @param {Object} parameter - Le paramètre à écouter
+     * @param {Object} worksheet - La feuille de travail associée
+     * @param {boolean} isUnique - Indique si le paramètre est unique
      */
     function handleParameterChange(parameter, worksheet, isUnique = false) {
         parameter.addEventListener(tableau.TableauEventType.ParameterChanged, (parameterChangedEvent) => {
@@ -144,8 +299,9 @@
     }
 
     /**
-     * Display duplicated items.
-     * @param {Tableau summary data} list -
+     * Affiche les items dupliqués.
+     * @param {Array} list - Les données résumées de Tableau
+     * @returns {Array} - Les items dupliqués
      */
     function duplicateObjects(list) {
         return list.reduce((acc, obj) => {
@@ -156,12 +312,13 @@
     }
 
     /**
-     * Converts summary data to items array.
-     * @param {Tableau summary data} sumdata - The summary data to convert.
-     * @returns {Array} The items array.
+     * Convertit les données résumées en tableau d'items.
+     * @param {Object} sumdata - Les données résumées à convertir
+     * @param {boolean} isUnique - Indique si les items doivent être uniques
+     * @returns {Array} - Le tableau d'items
      */
     function convertDataToItems(sumdata, isUnique) {
-        const {columns, data} = sumdata;
+        const { columns, data } = sumdata;
         console.log("Columns : ", columns);
         console.log("Data : ", data);
         const items = data.map((row) => {
@@ -170,464 +327,151 @@
                 let field = columns[i].fieldName;
                 const match = field.match(/\(([^)]+)\)/);
                 if (match) {
-                    field = match[1]; // Use the text inside parentheses
+                    field = match[1]; // Utilise le texte entre parenthèses
                 }
-            
+
                 item[field] = row[i].formattedValue;
             }
-            console.log("Item : ", item)
+            console.log("Item : ", item);
             return item;
         });
 
         if (!isUnique) {
             const duplicatedItems = duplicateObjects(items);
-
             return duplicatedItems;
         } else {
-
             return items;
         }
-
     }
 
+    /**
+     * Charge un template HTML depuis un fichier et le retourne en tant que chaîne.
+     * @param {string} modelOrMan - Le nom du modèle ou du fabricant.
+     * @returns {Promise<string>} - Le contenu HTML du template.
+     */
+    function loadTemplate(modelOrMan) {
+        const templateName = modelOrMan.replace('Modèle ', '').toUpperCase();
+        const templatePath = `templates2/${templateName}/${templateName}.html`;
+        return fetch(templatePath)
+            .then(response => response.text())
+            .catch(error => {
+                console.error(`Failed to load template ${templateName}:`, error);
+                return '<div>No template found for this model.</div>';
+            });
+    }
 
     /**
-     * Renders the items to the my-extension.html template.
-     * @param {Array} items - The items to render.
+     * Charge le fichier CSS pour un modèle donné.
+     * @param {string} modelOrMan - Le nom du modèle ou du fabricant.
      */
-    function renderItems(items) {
+    function loadCSS(modelOrMan) {
+        const templateName = modelOrMan.replace('Modèle ', '').toUpperCase();
+        const cssPath = `templates2/${templateName}/style.css`;
+        const linkElement = document.createElement('link');
+        linkElement.rel = 'stylesheet';
+        linkElement.href = cssPath;
+        document.head.appendChild(linkElement);
+    }
+
+    /**
+     * Compile et rend un template Handlebars.
+     * @param {string} templateContent - Le contenu HTML du template.
+     * @param {Object} data - Les données à utiliser pour le rendu du template.
+     * @returns {string} - Le HTML rendu.
+     */
+    function renderHandlebarsTemplate(templateContent, data) {
+        const template = Handlebars.compile(templateContent);
+        return template(data);
+    }
+
+    /**
+     * Affiche les items dans le template my-extension.html.
+     * @param {Array} items - Les items à afficher.
+     */
+    async function renderItems(items) {
         const container = document.createElement('div');
         container.className = 'container';
 
         console.log("Items : ", items);
 
-        items.forEach((item, index) => {
+        for (const [index, item] of items.entries()) {
             const itemContainer = document.createElement('div');
             let itemClass = '';
-            let itemContent = '';
+            let templateContent = '';
 
             switch (item.model_or_man) {
                 case 'Modèle AUC':
                     itemClass = 'auchan';
-                    itemContent = `
-          <div id="etiquette-auchan" >
-
-            <div id="informations" >
-                
-                    <p id="reference" >${item.ref}</p>
-                    <p id="title"  >${item.designation}</p>
-                
-                <p id="code" >Code Auchan <span>${item.tiers_ref}</span></p>
-                <p id="nbrpieces" >${item.pcb}<span>pièces</span></p>
-            </div>
-
-            <div id="barcode" >
-                <img   src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode1}&code=${item.barcode1_type}&multiplebarcodes=true" alt="Code-barres">
-            </div>
-          </div>
-          `;
+                    templateContent = await loadTemplate('AUC');
                     break;
-
-                case "Modèle ORC":
-                    let number = Number.parseFloat(item.weight.replace(",", ".")).toFixed(4);
-                    item.weight = number.toString();
-                    item.pcb = Number.parseInt(item.pcb);
-
-
-                    itemClass = 'orchestra';
-                    itemContent = `
-        <div id="firstcont">
-
-            <p style=" margin-top: 12.5mm;"><span
-                    style=" font-size: 9pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 6mm; margin-top: 12.5mm;">réf
-                    client: </span> <span
-                    style="font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 3.8mm; margin-top: 11mm;">${item.tiers_ref}</span>
-            </p>
-            <p style=" margin-top: 12.5mm;"><span
-                    style="font-size: 9pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 2.7mm; margin-top: 16mm;">Réf
-                    fournisseur:</span> <span
-                    style="font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 2.5mm; margin-top: 29.6mm;">${item.ref}</span></p>
-            <div id="designation">
-            <div style="font-size: 9pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 4mm;">Désign</div>
-                <div
-                style="font-size: ${(item.designation.length < 16 ? "16pt" : "12pt")}; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 4.2mm;">${item.designation}</div>
-            </div>
-            <p style=" margin-top: 12.5mm;"><span
-                    style="font-size: 9pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 6mm; margin-top: 74.7mm;">PCB</span>
-                <span
-                    style="font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 5mm; margin-top: 74.1mm;">${item.pcb}</span><span
-                    style="font-size: 14px; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 14.5mm; margin-top: 76.4mm;">
-                    ${item.pcb === 1 ? "pièce" : "pièces"}
-                </span></p>
-
-        </div>
-
-        <div id="secondcont">
-
-
-            <p
-                style="font-size: 11pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 1mm; margin-top: 14.5mm; display: flex; flex-direction: column;">
-                N° du bon de commande <span style="margin-left: 2mm; margin-top : 2mm;">${item.pi_no_tiers}</span></p>
-            <p
-                style="font-size: 12pt; font-family: Arial, sans-serif;  font-weight:bold ; margin-left: 1mm; margin-top: 8mm;">
-                ORIGINE : <span
-                    style="margin-top: 14.5mm;margin-left: 2.8mm;font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal;">${item.origin_country}</span>
-            </p>
-            <p
-                style="font-size: 11pt; font-family: Arial, sans-serif;  font-weight: normal; margin-left: 1mm; margin-top: 11.5mm; font-stretch: 119.5%;">
-                poids du colis<span
-                    style="margin-top: 11.5mm;margin-left: 3mm;font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal;"> ${item.weight} </span><span
-                    style="margin-top: 11.5mm;margin-left: 6.9mm;font-size: 16px; font-family: Arial, sans-serif;  font-weight: normal;">kg</span>
-            </p>
-
-            <div id="barcode-orchestra">
-                <img style="width: 44.7mm; height: 34.7mm; margin-left: 8.4mm;" src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode1}&code=${item.barcode1_type}&multiplebarcodes=true&translate-esc=true&unit=Px&imagetype=Jpg&modulewidth=0.20&dpi=203&unit=Mm"
-                    alt="Code-barres">
-            </div>
-
-        </div>`;
-                    break;
-
-                case "Modèle AUB":
-                    itemClass = 'aubert';
-                    itemContent = `
-    <div id="barcode" >
-        <img style="width : 82mm; height : 18.6mm;" src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode1}&code=${item.barcode1_type}&multiplebarcodes=true&translate-esc=true&unit=Mm&modulewidth=0.5" alt="Code-barres">
-    </div>
-    `;
-                    break;
-
-                case "Modèle OXY":
-                    itemClass = 'oxybul';
-                    itemContent = `
-          <div id="templatefnaceveil" >
-            <p style="font-size: 24.2pt; font-weight: normal; font-family: Arial, sans-serif;margin-top: 6mm; margin-left: 5.3mm;  ">EVEIL ET JEUX </p>
-            <p class="my-class" style="margin-top:-8mm;">France</p>
-            <P class="my-class" style="margin-top: 4mm;">NOM DU FOURNISSEUR :<span  style="margin-left: 6mm;">${item.ref}</span></P>
-            <p class="my-class" style="margin-top: 3mm;">reference fournisseur : <span style="margin-left:22.5mm;">${item.tiers_ref}</span></p>
-            <P class="my-class" style="margin-top: -5mm;">reference fnac eveil & jeux  <span style="margin-left:17.3mm;">xxxxxxxx</span></P>
-            <P class="my-class" style="margin-top: -1mm;">ean  :<span style="margin-left:6.7mm; ">${item.EAN13}</span></P>
-            <P class="my-class"style="margin-top: -1mm;">LIBELLE PRODUIT: <span style="margin-left: 15.7mm;">${item.designation} </span></P>
-            <p class="my-class" style="margin-top: -1mm;">nombre de pieces   <span style="margin-left:18.3mm;">${item.nb_colis_bp}</span></p>
-            <P class="my-class" style="margin-left: 5mm; margin-top: -1mm;">poids du carton: <span style="margin-left:7mm;">${item.weight}</span></P>
-            <p class="my-class" style="margin-left: 5mm; margin-top: -3mm;">dimension du carton:      <SPAN style="margin-left:13.3mm;">xxxxx</SPAN></p>
-            <P class="my-class" style="margin-top: -4mm;">commande n°:     <span style="margin-left:16.6mm;">${item.pi_no_tiers}</span></P>
-            <p class="my-class" style="min-width: max-content;margin-top: -3mm;">CARTON N° :     <span  style="margin-left: 13mm;">${index + 1}</span><span style="margin-left: 9.7mm;">partie de :</span> <span style="margin-left: 6mm;">${item.nb_colis_bp}</span> <span style="margin-left: 8.7mm;">colis</span> </p>
-          </div>
-          `;
-                    break;
-
-                case "Modèle FNA":
-                    itemClass = 'fnac';
-                    itemContent = `
-          <div id="etiquettefnac"  >
-        
-
-      
-            <div id="partie-encadree"  >
-            
-              <img  style= "width: 29mm; height: 31mm; " src="./images/vulli_logo.jpg" \>
-            
-              <div id="informations" >
-                  <p >VULLI S.A</p> 
-                  <p >1 Avenue des Alpes</p>
-                  <p >74150 RUMILLY / FRANCE</p>
-                  <p >Tél. +33(0)450010620</p>
-              </div>
-            
-            </div>
-      
-
-            <div style="line-height: 2mm;font-size: 12pt; font-family: Arial, Helvetica, sans-serif; font-weight: normal;">
-          
-              <p style="margin-left:5mm ;margin-top: 3mm;">Fnac</p>
-              <p style="margin-left: 5mm;">​</p>
-              <p style="margin-left: 5mm;color:white;">​</p>
-              <p style="margin-left:5mm ;">REF : ${item.ref}</p>
-              <p style="margin-left: 5mm;color:white;">​</p>
-              <p style="margin-left: 5mm;color:white;">​</p>
-            </div>
-          <p style="font-size: 12pt; font-family: Arial, Helvetica, sans-serif; font-weight: normal;margin-left: ${item.nb_colis_bp >= 100 ? '87mm;' : '90mm;'} 90mm; margin-top: -6mm;">${index + 1}/${item.nb_colis_bp}</p>
-      </div>
-          
-          `;
-                    break;
-
-                case "Modèle SMAL":
-                    itemClass = 'smallable';
-                    itemContent = `
-          <p id="smallable">SMALLABLE</p>
-          <p style="font-weight: 700;font-size: larger; ">COLIS n° <span style="margin-left:20px;">${index + 1}</span><span style="margin-left:20px;"> sur <span style="margin-left:10px;">${item.nb_colis_bp}</span>
-          </p>  
-          `;
-                    break;
-                case "Modèle VERB":
-                    itemClass = 'verbaudet';
-                    itemContent = `
-            <div id="etiquetteverbaudet">
-            <div id="exp-desti">
-                <div style="margin-left: 30px;">
-                    <div style="line-height : 15px;">
-                        <p >Expéditeur:</p>
-                        <p>VULLI SAS</p>
-                    </div>
-                    <div style="line-height : 5px;">
-                        <p>1 Avenue des Alpes</p>
-                        <p>74150 RUMILLY</p>
-                    </div>
-                </div>
-                <div style="margin-left: 100px; border-left: 2px solid black;">
-                    <div style="line-height : 15px;">
-                        <p style="margin-left: 70px;">Destinataire:</p>
-    
-                        <p style="margin-left: 70px;">VERTBAUDET</p>
-                    </div>
-                    <div style="line-height : 5px;">
-                        <p style="margin-left: 70px;">12/14 Avenue industrielle</p>
-                        <p style="margin-left: 70px;">59520 MARQUETTE LEZ</p>
-                        <p style="margin-left: 70px;">LILLE</p>
-                    </div>
-                </div>
-    
-            </div>
-        </div>
-        <div id="contttwo">
-    
-            <div id="num-colis">
-                <p>numero de colis :</p>
-    
-                <p style="align-content: center;margin-left: 50px;">${index + 1}</p>
-    
-                <p>nbre de colis :</p>
-                <p style="align-content: center;margin-left: 50px;">${item.nb_colis_bp}</p>
-    
-    
-    
-    
-            </div>
-    
-            <div id="ref-refproduit">
-                <p style="font-size:x-large;">Réf . reference <span style="margin-left: 10px">${item.ref}</span></p>
-                <div id="barcode" style="display: flex; align-items: center;">
-                    <img src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode1}&code=${item.barcode1_type}&translate-esc=true&imagetype=Svg&rotation=0" alt="Code-barres">
-                </div>
-    
-            </div>
-    
-            <div id="date-envoi">
-                <p style="margin-left: 17px;">Date d'envoi </p>
-    
-                <p style="align-content: center;margin-left: 17px;">x</p>
-                <div style="line-height:70px";>
-                <hr style="color: black;">
-            
-               
-                <p style="margin-left: 17px;">${item.pcb} Pièces</p>
-    
-            </div>
-            </div>
-    
-    
-    
-        </div>
-    
-        </div>
-        </div>
-            `;
-                    break;
-                
-                case "Modèle SYS":
-                    itemClass = 'systemu';
-                    itemContent = `
-              <div id="etiquettesystem" >
-              <div id="firstrow">
-                   <div >
-                       <p><h7>Nom fournisseur</h7></p>
-                       <p>VULLI </p>
-                       <p>1 Avenue des Alpes</p>
-                       <p>74150 RUMILLY</p>
-           
-                   </div>
-                   
-                   <div class="classborder"  >
-                       <div style="margin-left: 5mm;">
-                       <p>SYSTEM U </p>
-                       <p>Vendéopôle - Haut bocage</p>
-                       <p>vendéen</p>
-                       <p>Les Champs de Ray</p>
-                       <p>85500 LES HERBIERS</p>
-                   </div>
-               </div>
-                   
-               </div>
-               <div id="secondrow">
-                   <div id="firstcol">
-                       <p >désign :<span style="font-size: x-large;margin-left: 10px;"><sup>${item.designation}</sup></span></p>
-                       <p>Réf.fournisseur<span style="font-size: x-large;margin-left: 20px;">${item.Reference}</span></p>
-                       <p>PCB<span style="margin-left: 8px;font-size: large;">${item.pcb}</span><span style="margin-left: 90px;">SPCB</span></p>
-                       <div style="line-height : 80px;">
-           
-                       <div style="display: flex;flex-direction: row;">
-                          
-                           <div><p style="transform: rotate(270deg);">EAN carton</p></div>
-                       <div style="margin-right: 50px;border: 4px solid black;">
-                           <img src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode1}&code=${item.barcode1_type}&multiplebarcodes=true&translate-esc=true" alt="Code-barres">
-                       </div>
-                       </div>
-                   
-                       </div>
-           
-                   </div>
-                   <div id="l2col2" >
-                       <div style="border-bottom:4px solid black;">
-                       
-                       <p style="margin-left: 5mm;">colis n° ${index + 1}<span style="margin-left: 40px;">sur</span><span style="margin-left: 6px;font-size: larger;">${item.nb_colis_bp}</span></p>
-                   </div>
-                   <div style="border-bottom:4px solid black;"> 
-                       <p style="margin-left: 5mm;">Numéro présentation<span style="margin-left: 12px;font-size: larger;"></span></p>
-                   </div>
-                       <div style="line-height : 50px;border-bottom:4px solid;">
-                       <p style="margin-left: 5mm;">Numéro de bon de commande:</p>
-                       <p  style="margin-left: 5mm;">Code produit national<span style="margin-left: 12px;font-size: larger;"></span></p>
-                   </div>
-                       <p  style="margin-left: 5mm;">Composition du colis<span style="margin-left: 12px;font-size: larger;">TU</span></p>
-                       <p  style="margin-left: 5mm;">Notion allotie<span style="margin-left: 12px;">AL</span></p>
-                       
-           
-           
-                       
-                   
-               </div>
-           </div>
-            </div>  
-      
-              `;
-                    break;
-
-                    case "Modèle GALLAFAY":
-                        itemClass = 'galerielafayette';
-                        itemContent = `
-              <div id="etiquettegalerielafayette"  >
-            
-    
-          
-                <div id="partie-encadree"  >
-                
-                  <img  style= "width: 29mm; height: 31mm; " src="./images/vulli_logo.jpg" \>
-                
-                  <div id="informations" >
-                      <p >VULLI S.A</p> 
-                      <p >1 Avenue des Alpes</p>
-                      <p >74150 RUMILLY / FRANCE</p>
-                      <p >Tél. +33(0)450010620</p>
-                  </div>
-                
-                </div>
-          
-    
-                <div style="line-height: 2mm;font-size: 12pt; font-family: Arial, Helvetica, sans-serif; font-weight: normal;">
-              
-                  <p style="margin-left:5mm ;margin-top: 3mm;">GALERIES LAFAYETTE</p>
-                  <p style="margin-left: 5mm;">​</p>
-                  <p style="margin-left: 5mm;color:white;">​</p>
-                  <p style="margin-left:5mm ;">REF : ${item.ref}</p>
-                  <p style="margin-left: 5mm;color:white;">​</p>
-                  <p style="margin-left: 5mm;color:white;">​</p>
-                </div>
-              <p style="font-size: 12pt; font-family: Arial, Helvetica, sans-serif; font-weight: normal;margin-left: ${item.nb_colis_bp >= 100 ? '87mm;' : '90mm;'} 90mm; margin-top: -6mm;">${index + 1}/${item.nb_colis_bp}</p>
-          </div>
-              
-              `;
-                        break;
-
-                case "Modèle ADRESSE":
+                case 'Modèle ADRESSE':
                     itemClass = 'adresse';
-                    itemContent = `
-                <div id="etiquetteadresse">
-      
-                <div id="partie-encadreeadresse">
-                    <img id="vulli-logo" src="./images/vulli_logo.jpg" alt="logo"
-                        style="height : 120px;align-items: center;" />
-                    <div id="informations" >
-                        <p>VULLI S.A.S.</p>
-                        <p>1 Avenue des Alpes</p>
-                        <p>74150 RUMILLY FRANCE</p>
-                        <p>Tél. +33(0)450010620</p>
-                    </div>
-            </div></div>
-                
-        
-                <div style="line-height : 10px; margin-left: 42px;font-family: Arial, sans-serif;font-size: large;">
-                    <p>​${item.adresse_nom}</p>
-                    <p>​${item.adresse_adr1}</p>
-                    <p>​${item.adresse_adr2}</p>
-                    <p>​${item.adresse_rue}</p>
-                    <p>​${item.adresse_loc}</p>
-                </div>
-                    <div style= "line-height : 10px; margin-left: 42px;margin-top: 40px;font-family: Arial, sans-serif;font-size: large;">
-                  <p>${item.adresse_cp}<span style="margin-left: 20px;">${item.adresse_ville}</span>  </p>
-                    <p>${item.adresse_pays}</p>
-                </div>
-                <div style="margin-left: 478px;margin-top: -28px;"><b>${index + 1}/${item.nb_colis_or_man}</b></div>
-        
-            </div>
-                `;
+                    templateContent = await loadTemplate('ADRESSE');
+                    break;
+                case 'Modèle AUB':
+                    itemClass = 'aubert';
+                    templateContent = await loadTemplate('AUB');
+                    break;
+                case 'Modèle FNA':
+                    itemClass = 'fnac';
+                    templateContent = await loadTemplate('FNA');
+                    break;
+                case 'Modèle GALLAFAY':
+                    itemClass = 'galerielafayette';
+                    templateContent = await loadTemplate('GALLAFAY');
+                    break;
+                case 'Modèle MAN':
+                    itemClass = 'manual';
+                    templateContent = await loadTemplate('MAN');
+                    break;
+                case 'Modèle ORC':
+                    itemClass = 'orchestra';
+                    templateContent = await loadTemplate('ORC');
+                    break;
+                case 'Modèle OXY':
+                    itemClass = 'oxybul';
+                    templateContent = await loadTemplate('OXY');
+                    break;
+                case 'Modèle SMAL':
+                    itemClass = 'smallable';
+                    templateContent = await loadTemplate('SMAL');
+                    break;
+                case 'Modèle SYS':
+                    itemClass = 'systemu';
+                    templateContent = await loadTemplate('SYS');
+                    break;
+                case 'Modèle VERB':
+                    itemClass = 'verbaudet';
+                    templateContent = await loadTemplate('VERB');
                     break;
 
-                case "Modèle MAN":
-                    itemClass = 'manual';
-                    itemContent = `<div class="subcontainer">
-            <div class="informations">
-                <p class="reference">Référence : ${item.Reference}</p>
-                <p class="designation">${item.designation}</p>
-                <div style="display: flex; flex-direction: row;">
-                    <p class="bn">BN: ${item.manuel_bn}</p>
-                    <p class="pcb">PCB: ${item.pcb}</p>
-                </div>
-            </div>
-            <div id="barcode">
-                <img style="height: 33.5mm; width: 90mm;"
-                  src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode_manuel}&code=GS1-128&translate-esc=true"
-                  alt="Code-barres">
-              </div>
-        </div>
-    
-        <div class="subcontainer">
-            <div class="informations">
-                <p class="reference">Référence : ${item.Reference}</p>
-                <p class="designation">${item.designation}</p>
-                <div style="display: flex; flex-direction: row;">
-                    <p class="bn">BN: ${item.manuel_bn}</p>
-                    <p class="pcb">PCB: ${item.pcb}</p>
-                </div>
-            </div>
-            <div id="barcode">
-                <img style="height: 33.5mm; width: 90mm;"
-                  src="https://barcode.tec-it.com/barcode.ashx?data=${item.barcode_manuel}&code=GS1-128&translate-esc=true"
-                  alt="Code-barres">
-            </div>
-        </div>`;
-                    break;
+                // Ajoutez des cas pour d'autres modèles si nécessaire...
+                default:
+                    templateContent = '<div>No template found for this model.</div>';
             }
 
-            itemContainer.className = `${itemClass} item`;
-            itemContainer.innerHTML = itemContent;
-            container.appendChild(itemContainer);
-        });
+            // Charge le CSS associé au modèle
+            loadCSS(item.model_or_man);
 
+            itemContainer.className = `${itemClass} item`;
+            itemContainer.innerHTML = renderHandlebarsTemplate(templateContent, { item, index });
+
+            container.appendChild(itemContainer);
+        }
+
+        // Remplace le contenu du body par le conteneur d'items
         document.body.innerHTML = '';
         document.body.appendChild(container);
 
-        // Add the print button
+        // Ajoute le bouton d'impression
         const printButton = document.createElement('button');
         printButton.id = 'print-button';
         printButton.textContent = 'Imprimer';
         document.body.appendChild(printButton);
         printButton.addEventListener('click', function () {
-            // Print the extension
+            // Imprime l'extension
             window.print();
         });
     }
-
 
 })();

@@ -1,0 +1,60 @@
+.item.auchan #etiquette-auchan {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 201mm;
+    height: 73mm;
+    border: 1px solid lightgrey;
+    border-radius: 5%;
+  }
+  
+  .item.auchan #informations {
+    margin-left: 8mm;
+  }
+  
+  .item.auchan #reference {
+    font-size: 16pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }
+  
+  .item.auchan #title {
+    font-size: 16pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }
+  
+  .item.auchan #code {
+    font-size: 16pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }
+  
+  .item.auchan #nbrpieces {
+    font-size: 22pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }
+  
+  .item.auchan #barcode {
+    margin-top: 20.8mm;
+    margin-right : 10mm;
+  }
+  
+  .item.auchan #barcode img {
+    width: 50.9mm;
+    height: 37mm;
+  }
+  
+  .item.auchan #code span {
+    font-size: 20pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }
+  
+  .item.auchan #nbrpieces span {
+    margin-left: 12.6mm;
+    font-size: 20pt;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+  }

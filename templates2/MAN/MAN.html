@@ -1,0 +1,30 @@
+<link href="style.css">
+<div class="informations">
+    <p class="reference">Référence : {{item.Reference}}</p>
+    <p class="designation">{{item.designation}}</p>
+    <div style="display: flex; flex-direction: row;">
+        <p class="bn">BN: {{item.manuel_bn}}</p>
+        <p class="pcb">PCB: {{item.pcb}}</p>
+    </div>
+
+<div id="barcode">
+    <img style="height: 33.5mm; width: 90mm;"
+      src="https://barcode.tec-it.com/barcode.ashx?data={{item.barcode_manuel}}&code=GS1-128&translate-esc=true"
+      alt="Code-barres">
+</div>
+</div>
+<div class="subcontainer">
+    <div class="informations">
+        <p class="reference">Référence : {{item.Reference}}</p>
+        <p class="designation">{{item.designation}}</p>
+        <div style="display: flex; flex-direction: row;">
+            <p class="bn">BN: {{item.manuel_bn}}</p>
+            <p class="pcb">PCB: {{item.pcb}}</p>
+        </div>
+    </div>
+    <div id="barcode">
+        <img style="height: 33.5mm; width: 90mm;"
+          src="https://barcode.tec-it.com/barcode.ashx?data={{item.barcode_manuel}}&code=GS1-128&translate-esc=true"
+          alt="Code-barres">
+    </div>
+</div>

@@ -1,0 +1,39 @@
+.item.orchestra {
+    display: flex;
+    flex-direction: row;
+    width: 150mm;
+    height: 100mm;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 15px;
+    border-color: lightgrey;
+    position : relative;
+    page-break-inside: avoid;
+  }
+  
+  
+  #barcodeorchestra {
+    margin-top: 10.4mm;
+    margin-left: 9.4mm;
+    width: 44.7mm; 
+    height: 34.7mm;
+  }
+  
+  #firstcont {
+    border-right: 3px solid black;
+    margin: 2.5mm;
+    width: 50%;
+  }
+  
+  #secondcont {
+    margin: 2.5mm;
+    width: 50%;
+  }
+  
+  #designation {
+    display: flex;
+    flex-direction: row;
+    box-sizing: border-box;
+    padding: 10px;
+    align-items: center;
+  }

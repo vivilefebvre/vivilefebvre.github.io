@@ -1,0 +1,14 @@
+<link href="style.css">
+<div id="etiquette-auchan">
+
+    <div id="informations">
+        <p id="reference">{{item.ref}}</p>
+        <p id="title">{{item.designation}}</p>
+        <p id="code">Code Auchan <span>{{item.tiers_ref}}</span></p>
+        <p id="nbrpieces">{{item.pcb}}<span>pièces</span></p>
+    </div>
+
+    <div id="barcode">
+        <img src="https://barcode.tec-it.com/barcode.ashx?data={{item.barcode1}}&code={{item.barcode1_type}}&multiplebarcodes=true" alt="Code-barres">
+    </div>
+</div>

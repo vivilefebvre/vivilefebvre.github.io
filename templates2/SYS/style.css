@@ -1,0 +1,19 @@
+.item.systemu  #etiquettesystem{
+    font-weight:bolder;
+  }
+  .item.systemu  .classborder{
+    border-left: 4px solid black;
+    margin-left: 81.5mm;
+  }
+  .item.systemu #l2col2{
+    border-left: 4px solid black;
+    margin-left: -3.2mm;
+    width: 55%;
+  }
+  .item.systemu  #firstrow{
+    display: flex; flex-direction: row;
+  }
+  
+  .item.systemu #secondrow{
+    display: flex; flex-direction: row;border-top: 4px solid black;
+  }

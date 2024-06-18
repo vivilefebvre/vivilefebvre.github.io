@@ -1,0 +1,49 @@
+<link href="style.css">
+<div id="etiquettesystem">
+    <div id="firstrow">
+        <div>
+            <p><h7>Nom fournisseur</h7></p>
+            <p>VULLI</p>
+            <p>1 Avenue des Alpes</p>
+            <p>74150 RUMILLY</p>
+        </div>
+        <div class="classborder">
+            <div style="margin-left: 5mm;">
+                <p>SYSTEM U</p>
+                <p>Vendéopôle - Haut bocage</p>
+                <p>vendéen</p>
+                <p>Les Champs de Ray</p>
+                <p>85500 LES HERBIERS</p>
+            </div>
+        </div>
+    </div>
+    <div id="secondrow">
+        <div id="firstcol">
+            <p>désign :<span style="font-size: x-large; margin-left: 10px;"><sup>{{item.designation}}</sup></span></p>
+            <p>Réf.fournisseur<span style="font-size: x-large; margin-left: 20px;">{{item.Reference}}</span></p>
+            <p>PCB<span style="margin-left: 8px; font-size: large;">{{item.pcb}}</span><span style="margin-left: 90px;">SPCB</span></p>
+            <div style="line-height: 80px;">
+                <div style="display: flex; flex-direction: row;">
+                    <div><p style="transform: rotate(270deg);">EAN carton</p></div>
+                    <div style="margin-right: 50px; border: 4px solid black;">
+                        <img src="https://barcode.tec-it.com/barcode.ashx?data={{item.barcode1}}&code={{item.barcode1_type}}&multiplebarcodes=true&translate-esc=true" alt="Code-barres">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="l2col2">
+            <div style="border-bottom: 4px solid black;">
+                <p style="margin-left: 5mm;">colis n° {{increment index}}<span style="margin-left: 40px;">sur</span><span style="margin-left: 6px; font-size: larger;">{{item.nb_colis_bp}}</span></p>
+            </div>
+            <div style="border-bottom: 4px solid black;">
+                <p style="margin-left: 5mm;">Numéro présentation<span style="margin-left: 12px; font-size: larger;"></span></p>
+            </div>
+            <div style="line-height: 50px; border-bottom: 4px solid;">
+                <p style="margin-left: 5mm;">Numéro de bon de commande:</p>
+                <p style="margin-left: 5mm;">Code produit national<span style="margin-left: 12px; font-size: larger;"></span></p>
+            </div>
+            <p style="margin-left: 5mm;">Composition du colis<span style="margin-left: 12px; font-size: larger;">TU</span></p>
+            <p style="margin-left: 5mm;">Notion allotie<span style="margin-left: 12px;">AL</span></p>
+        </div>
+    </div>
+</div>
