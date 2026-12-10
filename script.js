@@ -149,7 +149,7 @@
      */
     function duplicateObjects(list) {
         return list.reduce((acc, obj) => {
-            const numDuplicates = Math.max(1, obj.nb_colis_or_man || 1);
+            const numDuplicates = Math.max(1, Number(String(obj.nb_colis_or_man).replace(/\D/g, '')) || 1);
             const duplicatedObjects = Array.from({ length: numDuplicates }, () => ({ ...obj }));
             return [...acc, ...duplicatedObjects];
         }, []);
